@@ -2,6 +2,14 @@
 
 Android app that records savings and shows daily, weekly and monthly charts and a box chart.
 
+## Install on a phone
+
+1. In GitHub open Actions, then the latest green run, and download `savings-app-apk`.
+2. Unzip it, copy `app-release.apk` to the phone and open it. Allow installing from this source if Android asks.
+3. To update, install the newer APK over the old one. Do not uninstall first.
+
+**Uninstalling the app can erase your records.** There is no backup or account.
+
 ## Signing key (do this once)
 
 The key proves that updates come from you. If you lose it, a new version cannot be installed over the old one, and uninstalling erases records.
