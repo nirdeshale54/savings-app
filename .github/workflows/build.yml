@@ -40,6 +40,10 @@ jobs:
       - name: Analyze
         run: flutter analyze
         working-directory: savings_app
+      - name: Check the Android build
+        run: flutter build apk --debug
+        working-directory: savings_app
+
       - name: Prepare signing key
         id: key
         env:
