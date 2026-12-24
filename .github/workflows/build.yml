@@ -1,0 +1,72 @@
+name: build
+on: push
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Generate Android project (first run only)
+        run: |
+          if [ ! -d savings_app/android ]; then
+            flutter create --platforms=android --org com.savingschart --project-name app savings_app
+            rm -f savings_app/test/widget_test.dart
+            (cd savings_app && flutter pub add shared_preferences)
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add savings_app
+            git commit -m "chore: generate Android project"
+            git push
+          fi
+
+      - name: Get packages
+        run: flutter pub get
+        working-directory: savings_app
+      - name: Analyze
+        run: flutter analyze
+        working-directory: savings_app
+      - name: Test
+        run: flutter test --reporter expanded
+        working-directory: savings_app
+
+      - name: Prepare signing key
+        id: key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::notice::No signing secrets yet, so no APK was built."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/savings.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/savings.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > savings_app/android/key.properties
+          echo "present=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build APK
+        if: steps.key.outputs.present == 'true'
+        run: flutter build apk --release --build-number=${{ github.run_number }}
+        working-directory: savings_app
+      - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.present == 'true'
+        with:
+          name: savings-app-apk
+          path: savings_app/build/app/outputs/flutter-apk/app-release.apk
