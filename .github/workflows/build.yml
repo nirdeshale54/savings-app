@@ -33,13 +33,13 @@ jobs:
       - name: Get packages
         run: flutter pub get
         working-directory: savings_app
-      - name: Analyze
-        run: flutter analyze
-        working-directory: savings_app
       - name: Test
         run: flutter test --reporter expanded
         working-directory: savings_app
 
+      - name: Analyze
+        run: flutter analyze
+        working-directory: savings_app
       - name: Prepare signing key
         id: key
         env:
