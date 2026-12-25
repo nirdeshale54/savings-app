@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -5,7 +7,7 @@ plugins {
 }
 
 val keyFile = rootProject.file("key.properties")
-val keys = java.util.Properties().apply { if (keyFile.exists()) keyFile.inputStream().use { load(it) } }
+val keys = Properties().apply { if (keyFile.exists()) keyFile.inputStream().use { load(it) } }
 
 gradle.taskGraph.whenReady {
     if (!keyFile.exists() && allTasks.any { it.project == project && it.name.contains("Release") }) {
